@@ -1,0 +1,1569 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Catering Invoice Builder</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #f5f0e8;
+        --warm-white: #fdfaf5;
+        --ink: #1a1510;
+        --ink-light: #3d3530;
+        --gold: #b8933a;
+        --gold-light: #d4b06a;
+        --terracotta: #c4693a;
+        --sage: #7a8c6e;
+        --border: #d8cebf;
+        --shadow: rgba(26, 21, 16, 0.08);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "DM Mono", monospace;
+        background: var(--cream);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        min-height: 100vh;
+      }
+
+      /* MOBILE TABS */
+      .mobile-tabs {
+        display: none;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: var(--ink);
+        border-bottom: 1px solid #3a3028;
+      }
+      .mobile-tabs-inner {
+        display: flex;
+      }
+      .mobile-tab {
+        flex: 1;
+        padding: 0.9rem 1rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #7a6e60;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .mobile-tab.active {
+        color: var(--gold-light);
+        border-bottom-color: var(--gold);
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        background: var(--ink);
+        color: var(--cream);
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .sidebar-header {
+        padding: 1.75rem 1.75rem 0;
+        flex-shrink: 0;
+      }
+      .sidebar-logo {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.4rem;
+        font-weight: 300;
+        letter-spacing: 0.15em;
+        color: var(--gold-light);
+        text-transform: uppercase;
+      }
+      .sidebar-sub {
+        font-size: 0.55rem;
+        letter-spacing: 0.2em;
+        color: #7a6e60;
+        text-transform: uppercase;
+        margin-top: 0.15rem;
+      }
+      .sidebar-tabs {
+        display: flex;
+        border-bottom: 1px solid #3a3028;
+        margin-top: 1.25rem;
+        flex-shrink: 0;
+      }
+      .sidebar-tab {
+        flex: 1;
+        padding: 0.65rem 0.5rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.55rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #7a6e60;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .sidebar-tab.active {
+        color: var(--gold-light);
+        border-bottom-color: var(--gold);
+      }
+
+      .sidebar-panel {
+        padding: 1.5rem 1.75rem;
+        overflow-y: auto;
+        flex: 1;
+      }
+      .sidebar-panel.hidden {
+        display: none;
+      }
+
+      /* PROFILE BADGE */
+      .profile-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: #2a2018;
+        border: 1px solid #3a3028;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.25rem;
+        cursor: pointer;
+        transition: border-color 0.2s;
+        border-radius: 2px;
+      }
+      .profile-badge:hover {
+        border-color: var(--gold);
+      }
+      .profile-badge-logo {
+        width: 36px;
+        height: 36px;
+        border-radius: 2px;
+        background: #1a1510;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        overflow: hidden;
+      }
+      .profile-badge-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .profile-badge-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .profile-badge-name {
+        font-size: 0.75rem;
+        color: var(--cream);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .profile-badge-hint {
+        font-size: 0.52rem;
+        color: #7a6e60;
+        margin-top: 0.2rem;
+        letter-spacing: 0.08em;
+      }
+      .profile-badge-edit {
+        font-size: 0.7rem;
+        color: #5a4a40;
+        flex-shrink: 0;
+      }
+
+      .form-section {
+        margin-bottom: 1.75rem;
+      }
+      .form-section-title {
+        font-size: 0.55rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid #3a3028;
+      }
+
+      label {
+        display: block;
+        font-size: 0.55rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: #9a8e80;
+        margin-bottom: 0.25rem;
+        margin-top: 0.65rem;
+      }
+      input,
+      textarea {
+        width: 100%;
+        background: #2a2018;
+        border: 1px solid #3a3028;
+        color: var(--cream);
+        padding: 0.55rem 0.7rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.72rem;
+        border-radius: 2px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      input:focus,
+      textarea:focus {
+        border-color: var(--gold);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 56px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1.1rem;
+        font-family: "DM Mono", monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        transition: all 0.2s;
+        justify-content: center;
+        width: 100%;
+      }
+      .btn-gold {
+        background: var(--gold);
+        color: var(--ink);
+      }
+      .btn-gold:hover {
+        background: var(--gold-light);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: #9a8e80;
+        border: 1px solid #3a3028;
+        margin-top: 0.5rem;
+      }
+      .btn-ghost:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .btn-print {
+        background: var(--ink);
+        color: var(--cream);
+        padding: 0.65rem 1.5rem;
+        font-size: 0.62rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        border: none;
+        font-family: "DM Mono", monospace;
+        cursor: pointer;
+        transition: background 0.2s;
+        border-radius: 2px;
+      }
+      .btn-print:hover {
+        background: var(--ink-light);
+      }
+
+      .item-row {
+        display: grid;
+        grid-template-columns: 1fr 52px 72px 24px;
+        gap: 0.35rem;
+        align-items: center;
+        margin-bottom: 0.35rem;
+      }
+      .item-row input {
+        padding: 0.4rem 0.45rem;
+        font-size: 0.68rem;
+      }
+      .remove-btn {
+        background: none;
+        border: none;
+        color: #5a4a40;
+        cursor: pointer;
+        font-size: 1rem;
+        line-height: 1;
+        padding: 0.2rem;
+        transition: color 0.2s;
+      }
+      .remove-btn:hover {
+        color: var(--terracotta);
+      }
+
+      .toggle-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+      }
+      .toggle {
+        position: relative;
+        width: 34px;
+        height: 18px;
+      }
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .toggle-slider {
+        position: absolute;
+        inset: 0;
+        background: #3a3028;
+        border-radius: 18px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .toggle-slider:before {
+        content: "";
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: #7a6e60;
+        border-radius: 50%;
+        top: 3px;
+        left: 3px;
+        transition: 0.2s;
+      }
+      .toggle input:checked + .toggle-slider {
+        background: var(--gold);
+      }
+      .toggle input:checked + .toggle-slider:before {
+        background: var(--ink);
+        transform: translateX(16px);
+      }
+      .toggle-label {
+        font-size: 0.58rem;
+        color: #9a8e80;
+        letter-spacing: 0.1em;
+      }
+      .tax-row {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin-top: 0.65rem;
+      }
+      .tax-row input[type="number"] {
+        width: 75px;
+      }
+      .tax-label {
+        font-size: 0.58rem;
+        color: #9a8e80;
+        letter-spacing: 0.1em;
+        white-space: nowrap;
+      }
+
+      /* LOGO UPLOAD */
+      .logo-upload-area {
+        border: 1px dashed #3a3028;
+        border-radius: 2px;
+        padding: 1rem;
+        cursor: pointer;
+        text-align: center;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 72px;
+      }
+      .logo-upload-area:hover {
+        border-color: var(--gold);
+        background: #2a2018;
+      }
+      .logo-upload-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .logo-upload-icon {
+        font-size: 1.25rem;
+        color: #5a4a40;
+        margin-bottom: 0.25rem;
+        line-height: 1;
+      }
+      .logo-upload-text {
+        font-size: 0.62rem;
+        color: #9a8e80;
+      }
+      .logo-upload-hint {
+        font-size: 0.52rem;
+        color: #5a4a40;
+        margin-top: 0.15rem;
+      }
+      .logo-thumb {
+        max-height: 52px;
+        max-width: 100%;
+        object-fit: contain;
+        border-radius: 2px;
+      }
+
+      /* PREVIEW */
+      .preview-area {
+        background: #e8e0d0;
+        padding: 2.5rem 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .preview-controls {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+        width: 100%;
+        max-width: 720px;
+        justify-content: flex-end;
+      }
+
+      /* INVOICE */
+      .invoice-doc {
+        background: var(--warm-white);
+        width: 100%;
+        max-width: 720px;
+        box-shadow: 0 8px 40px var(--shadow);
+        overflow: hidden;
+      }
+      .invoice-header {
+        background: var(--ink);
+        color: var(--cream);
+        padding: 2.25rem 2.75rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        align-items: start;
+      }
+      .invoice-logo {
+        max-height: 60px;
+        max-width: 160px;
+        object-fit: contain;
+        display: block;
+        margin-bottom: 0.65rem;
+      }
+      .invoice-company-name {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.85rem;
+        font-weight: 300;
+        letter-spacing: 0.1em;
+        color: var(--gold-light);
+        line-height: 1.1;
+      }
+      .invoice-company-tagline {
+        font-size: 0.52rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: #7a6e60;
+        margin-top: 0.25rem;
+      }
+      .invoice-company-details {
+        font-size: 0.62rem;
+        line-height: 1.8;
+        color: #9a8e80;
+        margin-top: 0.85rem;
+      }
+      .invoice-meta {
+        text-align: right;
+      }
+      .invoice-label {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 2.4rem;
+        font-weight: 300;
+        letter-spacing: 0.2em;
+        color: var(--gold);
+        text-transform: uppercase;
+      }
+      .invoice-meta-details {
+        font-size: 0.58rem;
+        line-height: 2;
+        color: #9a8e80;
+        margin-top: 0.4rem;
+      }
+      .invoice-meta-details span {
+        color: var(--cream);
+      }
+      .invoice-body {
+        padding: 2.25rem 2.75rem;
+      }
+      .invoice-bill-to {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2.25rem;
+        padding-bottom: 1.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .bill-to-title {
+        font-size: 0.52rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 0.65rem;
+      }
+      .bill-to-name {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.25rem;
+        font-weight: 400;
+        color: var(--ink);
+        line-height: 1.3;
+      }
+      .bill-to-details {
+        font-size: 0.62rem;
+        line-height: 1.9;
+        color: var(--ink-light);
+        margin-top: 0.25rem;
+      }
+      .event-details-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2.25rem;
+        background: #f0ebe0;
+        padding: 1.1rem 1.4rem;
+      }
+      .event-detail-label {
+        font-size: 0.52rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--sage);
+        margin-bottom: 0.25rem;
+      }
+      .event-detail-value {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 0.95rem;
+        color: var(--ink);
+      }
+      .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 1.4rem;
+      }
+      .items-table th {
+        font-size: 0.52rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--gold);
+        padding: 0 0 0.65rem 0;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+      .items-table th:last-child,
+      .items-table td:last-child {
+        text-align: right;
+      }
+      .items-table td {
+        padding: 0.8rem 0;
+        font-size: 0.68rem;
+        color: var(--ink-light);
+        border-bottom: 1px solid #eeeae0;
+        line-height: 1.4;
+      }
+      .item-name-cell {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 0.9rem;
+        color: var(--ink);
+      }
+      .totals-section {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 1.75rem;
+      }
+      .totals-box {
+        width: 270px;
+      }
+      .totals-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.62rem;
+        color: var(--ink-light);
+        padding: 0.38rem 0;
+        border-bottom: 1px solid #eeeae0;
+      }
+      .totals-row.grand-total {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--ink);
+        border-bottom: 2px solid var(--ink);
+        border-top: 2px solid var(--ink);
+        padding: 0.55rem 0;
+        margin-top: 0.15rem;
+      }
+      .totals-row.grand-total .label {
+        font-weight: 300;
+        letter-spacing: 0.1em;
+      }
+      .invoice-notes {
+        background: #f0ebe0;
+        padding: 1.1rem 1.4rem;
+        margin-bottom: 1.4rem;
+      }
+      .invoice-notes-title {
+        font-size: 0.52rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--sage);
+        margin-bottom: 0.4rem;
+      }
+      .invoice-notes-text {
+        font-size: 0.68rem;
+        color: var(--ink-light);
+        line-height: 1.7;
+      }
+      .invoice-footer {
+        background: var(--ink);
+        padding: 1.35rem 2.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .footer-thank-you {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.05rem;
+        font-style: italic;
+        color: var(--gold-light);
+      }
+      .footer-contact {
+        font-size: 0.58rem;
+        color: #7a6e60;
+        text-align: right;
+        line-height: 1.8;
+      }
+      .empty-items {
+        text-align: center;
+        padding: 1.75rem 0;
+        font-size: 0.62rem;
+        color: #b8c8a8;
+        font-style: italic;
+      }
+
+      /* SCROLLBAR */
+      .sidebar-panel::-webkit-scrollbar {
+        width: 3px;
+      }
+      .sidebar-panel::-webkit-scrollbar-track {
+        background: #1a1510;
+      }
+      .sidebar-panel::-webkit-scrollbar-thumb {
+        background: #3a3028;
+        border-radius: 2px;
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 860px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .mobile-tabs {
+          display: block;
+        }
+        .sidebar {
+          position: static;
+          height: auto;
+          overflow: visible;
+        }
+        .sidebar-panel {
+          overflow-y: visible;
+        }
+        .sidebar.hidden {
+          display: none;
+        }
+        .preview-area {
+          padding: 1.25rem 0.75rem;
+        }
+        .preview-area.hidden {
+          display: none;
+        }
+        .invoice-header {
+          padding: 1.5rem;
+          grid-template-columns: 1fr;
+          gap: 1.25rem;
+        }
+        .invoice-meta {
+          text-align: left;
+        }
+        .invoice-body {
+          padding: 1.5rem;
+        }
+        .invoice-bill-to {
+          grid-template-columns: 1fr;
+          gap: 1.25rem;
+        }
+        .event-details-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .invoice-footer {
+          flex-direction: column;
+          gap: 0.75rem;
+          padding: 1.25rem 1.5rem;
+        }
+        .footer-contact {
+          text-align: left;
+        }
+        .items-table th:nth-child(3),
+        .items-table td:nth-child(3) {
+          display: none;
+        }
+      }
+      @media (max-width: 480px) {
+        .invoice-header {
+          padding: 1.25rem;
+        }
+        .invoice-body {
+          padding: 1.25rem;
+        }
+        .invoice-company-name {
+          font-size: 1.4rem;
+        }
+        .event-details-grid {
+          grid-template-columns: 1fr;
+        }
+        .item-row {
+          grid-template-columns: 1fr 44px 64px 22px;
+          gap: 0.25rem;
+        }
+        .totals-box {
+          width: 100%;
+        }
+      }
+
+      @media print {
+        * {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          color-adjust: exact !important;
+        }
+        .sidebar,
+        .preview-controls,
+        .mobile-tabs {
+          display: none !important;
+        }
+        .app {
+          display: block;
+        }
+        .preview-area {
+          padding: 0;
+          background: white;
+          display: block !important;
+        }
+        .invoice-doc {
+          box-shadow: none;
+          max-width: 100%;
+        }
+        .invoice-header {
+          background: var(--ink) !important;
+        }
+        .invoice-footer {
+          background: var(--ink) !important;
+        }
+        .event-details-grid {
+          background: #f0ebe0 !important;
+        }
+        .invoice-notes {
+          background: #f0ebe0 !important;
+        }
+        .items-table th:nth-child(3),
+        .items-table td:nth-child(3) {
+          display: table-cell !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- MOBILE TABS -->
+      <div class="mobile-tabs">
+        <div class="mobile-tabs-inner">
+          <button
+            class="mobile-tab active"
+            id="mob-tab-form"
+            onclick="switchMobileTab('form')"
+          >
+            ✏ Edit
+          </button>
+          <button
+            class="mobile-tab"
+            id="mob-tab-preview"
+            onclick="switchMobileTab('preview')"
+          >
+            👁 Preview
+          </button>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebarEl">
+        <div class="sidebar-header">
+          <div class="sidebar-logo">The Invoice Builder</div>
+          <div class="sidebar-sub">Invoice Builder</div>
+          <div class="sidebar-tabs">
+            <button
+              class="sidebar-tab active"
+              id="stab-invoice"
+              onclick="switchSidebarTab('invoice')"
+            >
+              Invoice
+            </button>
+            <button
+              class="sidebar-tab"
+              id="stab-profile"
+              onclick="switchSidebarTab('profile')"
+            >
+              My Business
+            </button>
+          </div>
+        </div>
+
+        <!-- ── INVOICE PANEL ── -->
+        <div class="sidebar-panel" id="panel-invoice">
+          <div
+            class="profile-badge"
+            onclick="switchSidebarTab('profile')"
+            title="Edit business profile"
+          >
+            <div class="profile-badge-logo" id="badge-logo-wrap">
+              <img id="badge-logo-img" style="display: none" alt="" />
+              <span id="badge-logo-placeholder">🍽</span>
+            </div>
+            <div class="profile-badge-info">
+              <div class="profile-badge-name" id="badge-biz-name">—</div>
+              <div class="profile-badge-hint">Tap to edit business profile</div>
+            </div>
+            <div class="profile-badge-edit">✎</div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Invoice Details</div>
+            <label>Invoice Number</label>
+            <input type="text" id="invoiceNum" value="" oninput="update()" />
+            <label>Issue Date</label>
+            <input type="date" id="issueDate" oninput="update()" />
+            <label>Due Date</label>
+            <input type="date" id="dueDate" oninput="update()" />
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Bill To (Client)</div>
+            <label>Client Name / Company</label>
+            <input
+              type="text"
+              id="clientName"
+              placeholder="e.g. Adaora & Emeka Obi"
+              oninput="update()"
+            />
+            <label>Address</label>
+            <textarea
+              id="clientAddress"
+              placeholder="Client address"
+              oninput="update()"
+            ></textarea>
+            <label>Email</label>
+            <input
+              type="text"
+              id="clientEmail"
+              placeholder="client@email.com"
+              oninput="update()"
+            />
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Event Details</div>
+            <label>Event Type</label>
+            <input
+              type="text"
+              id="eventType"
+              placeholder="e.g. Wedding Reception"
+              oninput="update()"
+            />
+            <label>Event Date</label>
+            <input type="date" id="eventDate" oninput="update()" />
+            <label>Venue</label>
+            <input
+              type="text"
+              id="eventVenue"
+              placeholder="Venue name"
+              oninput="update()"
+            />
+            <label>Guest Count</label>
+            <input
+              type="number"
+              id="guestCount"
+              placeholder="0"
+              oninput="update()"
+            />
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Menu & Services</div>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 52px 72px 24px;
+                gap: 0.35rem;
+                margin-bottom: 0.3rem;
+              "
+            >
+              <span
+                style="
+                  font-size: 0.52rem;
+                  color: #5a4a40;
+                  letter-spacing: 0.1em;
+                "
+                >ITEM</span
+              >
+              <span
+                style="
+                  font-size: 0.52rem;
+                  color: #5a4a40;
+                  letter-spacing: 0.1em;
+                "
+                >QTY</span
+              >
+              <span
+                style="
+                  font-size: 0.52rem;
+                  color: #5a4a40;
+                  letter-spacing: 0.1em;
+                "
+                >PRICE</span
+              >
+              <span></span>
+            </div>
+            <div id="itemsList"></div>
+            <button class="btn btn-ghost" onclick="addItem()">
+              + Add Item
+            </button>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Pricing</div>
+            <div class="toggle-wrap">
+              <label class="toggle"
+                ><input type="checkbox" id="showTax" onchange="update()" /><span
+                  class="toggle-slider"
+                ></span
+              ></label>
+              <span class="toggle-label">Apply Tax / VAT</span>
+            </div>
+            <div class="tax-row" id="taxRow" style="display: none">
+              <input
+                type="number"
+                id="taxRate"
+                value="7.5"
+                step="0.1"
+                min="0"
+                oninput="update()"
+              />
+              <span class="tax-label">% Tax Rate</span>
+            </div>
+            <div class="toggle-wrap" style="margin-top: 0.65rem">
+              <label class="toggle"
+                ><input
+                  type="checkbox"
+                  id="showDiscount"
+                  onchange="update()" /><span class="toggle-slider"></span
+              ></label>
+              <span class="toggle-label">Apply Discount</span>
+            </div>
+            <div class="tax-row" id="discountRow" style="display: none">
+              <input
+                type="number"
+                id="discountAmt"
+                value="0"
+                step="100"
+                min="0"
+                oninput="update()"
+              />
+              <span class="tax-label">Discount (₦)</span>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Notes & Terms</div>
+            <textarea id="notes" oninput="update()">
+Payment is due within 14 days of invoice. A 70% deposit is required to confirm your booking. Bank transfers are accepted.
+
+Bank Details
+Account Name: Muboscuisine Catering Services
+Bank Name: Zenith Bank
+Account Number: 0010010001
+<!-- Sort Code: If applicable -->
+Reference: Please use your name or invoice number as reference
+
+Thank you for choosing us for your special occasion.
+</textarea
+            >
+          </div>
+
+          <button class="btn btn-gold" onclick="doPrint()">
+            ⬇ Print / Save as PDF
+          </button>
+          <button class="btn btn-ghost" onclick="clearInvoice()">
+            ✕ Clear & New Invoice
+          </button>
+        </div>
+
+        <!-- ── BUSINESS PROFILE PANEL ── -->
+        <div class="sidebar-panel hidden" id="panel-profile">
+          <div class="form-section">
+            <div class="form-section-title">Business Logo</div>
+            <div
+              class="logo-upload-area"
+              onclick="document.getElementById('logoInput').click()"
+            >
+              <div class="logo-upload-placeholder" id="logoPlaceholder">
+                <div class="logo-upload-icon">⊕</div>
+                <div class="logo-upload-text">Click to upload logo</div>
+                <div class="logo-upload-hint">PNG, JPG, SVG — max 2MB</div>
+              </div>
+              <img
+                id="logoPreviewThumb"
+                class="logo-thumb"
+                style="display: none"
+                alt="Logo"
+              />
+              <input
+                type="file"
+                id="logoInput"
+                accept="image/*"
+                style="display: none"
+                onchange="handleLogoUpload(event)"
+              />
+            </div>
+            <button
+              class="btn btn-ghost"
+              id="removeLogoBtn"
+              style="display: none"
+              onclick="removeLogo()"
+            >
+              ✕ Remove Logo
+            </button>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Business Details</div>
+            <label>Business Name</label>
+            <input
+              type="text"
+              id="bizName"
+              placeholder="Your business name"
+              oninput="
+                saveProfile();
+                update();
+              "
+            />
+            <label>Tagline (optional)</label>
+            <input
+              type="text"
+              id="bizTagline"
+              placeholder="e.g. Fine Catering & Event Cuisine"
+              oninput="
+                saveProfile();
+                update();
+              "
+            />
+            <label>Address</label>
+            <textarea
+              id="bizAddress"
+              placeholder="Your business address"
+              oninput="
+                saveProfile();
+                update();
+              "
+            ></textarea>
+            <label>Phone / Email</label>
+            <input
+              type="text"
+              id="bizContact"
+              placeholder="+234 ... · email@business.com"
+              oninput="
+                saveProfile();
+                update();
+              "
+            />
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Invoice Numbering</div>
+            <label>Number Prefix</label>
+            <input
+              type="text"
+              id="invPrefix"
+              value="INV-2026-"
+              oninput="
+                saveProfile();
+                rebuildInvNum();
+              "
+            />
+            <label>Next Number</label>
+            <input
+              type="number"
+              id="invCounter"
+              value="1"
+              min="1"
+              oninput="
+                saveProfile();
+                rebuildInvNum();
+              "
+            />
+            <p
+              style="
+                font-size: 0.55rem;
+                color: #7a6e60;
+                margin-top: 0.6rem;
+                line-height: 1.7;
+              "
+            >
+              Invoice number auto-increments every time you print. You can
+              always edit it manually on the Invoice tab.
+            </p>
+          </div>
+
+          <button class="btn btn-gold" onclick="switchSidebarTab('invoice')">
+            ✓ Done — Back to Invoice
+          </button>
+        </div>
+      </aside>
+
+      <!-- PREVIEW -->
+      <main class="preview-area" id="previewEl">
+        <div class="preview-controls">
+          <button class="btn-print" onclick="doPrint()">
+            Print / Export PDF
+          </button>
+        </div>
+
+        <div class="invoice-doc">
+          <div class="invoice-header">
+            <div>
+              <img
+                id="p-logo"
+                class="invoice-logo"
+                style="display: none"
+                alt="Logo"
+              />
+              <div class="invoice-company-name" id="p-bizName"></div>
+              <div class="invoice-company-tagline" id="p-bizTagline"></div>
+              <div class="invoice-company-details" id="p-bizDetails"></div>
+            </div>
+            <div class="invoice-meta">
+              <div class="invoice-label">Invoice</div>
+              <div class="invoice-meta-details">
+                <span id="p-invoiceNum"></span><br />
+                Issued: <span id="p-issueDate">—</span><br />
+                Due: <span id="p-dueDate">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="invoice-body">
+            <div class="invoice-bill-to">
+              <div>
+                <div class="bill-to-title">Bill To</div>
+                <div class="bill-to-name" id="p-clientName">—</div>
+                <div class="bill-to-details" id="p-clientDetails"></div>
+              </div>
+              <div>
+                <div class="bill-to-title">Event</div>
+                <div class="bill-to-name" id="p-eventType">—</div>
+                <div class="bill-to-details" id="p-eventBasic"></div>
+              </div>
+            </div>
+
+            <div class="event-details-grid">
+              <div>
+                <div class="event-detail-label">Event Date</div>
+                <div class="event-detail-value" id="p-eventDate">—</div>
+              </div>
+              <div>
+                <div class="event-detail-label">Venue</div>
+                <div class="event-detail-value" id="p-venue">—</div>
+              </div>
+              <div>
+                <div class="event-detail-label">Guest Count</div>
+                <div class="event-detail-value" id="p-guests">—</div>
+              </div>
+            </div>
+
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="width: 45%">Description</th>
+                  <th style="width: 15%; text-align: center">Qty</th>
+                  <th style="width: 20%; text-align: right">Unit Price</th>
+                  <th style="width: 20%; text-align: right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="p-itemsBody">
+                <tr>
+                  <td colspan="4" class="empty-items">
+                    Add items in the panel ←
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="totals-section">
+              <div class="totals-box" id="p-totalsBox">
+                <div class="totals-row grand-total">
+                  <span class="label">Total Due</span><span>₦0.00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="invoice-notes">
+              <div class="invoice-notes-title">Notes & Payment Terms</div>
+              <div class="invoice-notes-text" id="p-notes"></div>
+            </div>
+          </div>
+
+          <div class="invoice-footer">
+            <div class="footer-thank-you">Thank you for your business.</div>
+            <div class="footer-contact" id="p-footerContact"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const PROFILE_KEY = "cib_profile";
+      let logoDataUrl = null;
+      let items = [];
+
+      // ── INIT ──
+      window.addEventListener("DOMContentLoaded", () => {
+        loadProfile();
+        const today = new Date().toISOString().split("T")[0];
+        const due = new Date(Date.now() + 14 * 86400000)
+          .toISOString()
+          .split("T")[0];
+        document.getElementById("issueDate").value = today;
+        document.getElementById("dueDate").value = due;
+        rebuildInvNum();
+        update();
+      });
+
+      // ── PROFILE ──
+      function saveProfile() {
+        const p = {
+          bizName: v("bizName"),
+          bizTagline: v("bizTagline"),
+          bizAddress: v("bizAddress"),
+          bizContact: v("bizContact"),
+          invPrefix: v("invPrefix"),
+          invCounter: v("invCounter"),
+          logo: logoDataUrl,
+        };
+        try {
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+        } catch (e) {}
+      }
+
+      function loadProfile() {
+        let p;
+        try {
+          p = JSON.parse(localStorage.getItem(PROFILE_KEY));
+        } catch (e) {}
+        if (!p) return;
+        const set = (id, val) => {
+          if (val !== undefined && val !== null)
+            document.getElementById(id).value = val;
+        };
+        set("bizName", p.bizName);
+        set("bizTagline", p.bizTagline);
+        set("bizAddress", p.bizAddress);
+        set("bizContact", p.bizContact);
+        set("invPrefix", p.invPrefix);
+        set("invCounter", p.invCounter);
+        if (p.logo) applyLogo(p.logo);
+        rebuildInvNum();
+      }
+
+      function applyLogo(dataUrl) {
+        logoDataUrl = dataUrl;
+        document.getElementById("logoPreviewThumb").src = dataUrl;
+        document.getElementById("logoPreviewThumb").style.display = "block";
+        document.getElementById("logoPlaceholder").style.display = "none";
+        document.getElementById("removeLogoBtn").style.display = "block";
+        document.getElementById("p-logo").src = dataUrl;
+        document.getElementById("p-logo").style.display = "block";
+        const bi = document.getElementById("badge-logo-img");
+        bi.src = dataUrl;
+        bi.style.display = "block";
+        document.getElementById("badge-logo-placeholder").style.display =
+          "none";
+      }
+
+      // ── LOGO ──
+      function handleLogoUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          alert("Logo must be under 2MB.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          applyLogo(ev.target.result);
+          saveProfile();
+          update();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function removeLogo() {
+        logoDataUrl = null;
+        document.getElementById("logoInput").value = "";
+        document.getElementById("logoPreviewThumb").style.display = "none";
+        document.getElementById("logoPlaceholder").style.display = "flex";
+        document.getElementById("removeLogoBtn").style.display = "none";
+        document.getElementById("p-logo").style.display = "none";
+        document.getElementById("badge-logo-img").style.display = "none";
+        document.getElementById("badge-logo-placeholder").style.display =
+          "inline";
+        saveProfile();
+      }
+
+      // ── INVOICE NUMBER ──
+      function rebuildInvNum() {
+        const prefix = v("invPrefix") || "INV-";
+        const num = parseInt(v("invCounter")) || 1;
+        document.getElementById("invoiceNum").value =
+          prefix + String(num).padStart(3, "0");
+        update();
+      }
+
+      function incrementCounter() {
+        const el = document.getElementById("invCounter");
+        el.value = (parseInt(el.value) || 0) + 1;
+        saveProfile();
+        rebuildInvNum();
+      }
+
+      // ── ITEMS ──
+      function renderItems() {
+        const list = document.getElementById("itemsList");
+        list.innerHTML = "";
+        items.forEach((item, i) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+          row.innerHTML = `
+        <input type="text" value="${esc(item.name)}" placeholder="Item" oninput="items[${i}].name=this.value;updatePreview()">
+        <input type="number" value="${item.qty}" min="0" oninput="items[${i}].qty=parseFloat(this.value)||0;updatePreview()">
+        <input type="number" value="${item.price}" min="0" oninput="items[${i}].price=parseFloat(this.value)||0;updatePreview()">
+        <button class="remove-btn" onclick="removeItem(${i})">×</button>`;
+          list.appendChild(row);
+        });
+      }
+      function addItem() {
+        items.push({ name: "", qty: 1, price: 0 });
+        renderItems();
+        updatePreview();
+      }
+      function removeItem(i) {
+        items.splice(i, 1);
+        renderItems();
+        updatePreview();
+      }
+      function esc(s) {
+        return (s || "").replace(/"/g, "&quot;");
+      }
+
+      // ── CLEAR ──
+      function clearInvoice() {
+        if (!confirm("Clear client & item data for a new invoice?")) return;
+        [
+          "clientName",
+          "clientAddress",
+          "clientEmail",
+          "eventType",
+          "eventVenue",
+          "guestCount",
+          "eventDate",
+        ].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+        items = [];
+        renderItems();
+        incrementCounter();
+        const today = new Date().toISOString().split("T")[0];
+        const due = new Date(Date.now() + 14 * 86400000)
+          .toISOString()
+          .split("T")[0];
+        document.getElementById("issueDate").value = today;
+        document.getElementById("dueDate").value = due;
+        update();
+      }
+
+      // ── PRINT ──
+      function doPrint() {
+        window.print();
+        setTimeout(incrementCounter, 800);
+      }
+
+      // ── TAB SWITCHING ──
+      function switchSidebarTab(tab) {
+        ["invoice", "profile"].forEach((t) => {
+          document
+            .getElementById("panel-" + t)
+            .classList.toggle("hidden", t !== tab);
+          document
+            .getElementById("stab-" + t)
+            .classList.toggle("active", t === tab);
+        });
+      }
+      function switchMobileTab(tab) {
+        document
+          .getElementById("sidebarEl")
+          .classList.toggle("hidden", tab !== "form");
+        document
+          .getElementById("previewEl")
+          .classList.toggle("hidden", tab !== "preview");
+        document
+          .getElementById("mob-tab-form")
+          .classList.toggle("active", tab === "form");
+        document
+          .getElementById("mob-tab-preview")
+          .classList.toggle("active", tab === "preview");
+      }
+
+      // ── HELPERS ──
+      function v(id) {
+        const el = document.getElementById(id);
+        return el ? el.value : "";
+      }
+      function fmt(n) {
+        return (
+          "₦" +
+          n.toLocaleString("en-NG", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+        );
+      }
+      function fmtDate(val) {
+        if (!val) return "—";
+        return new Date(val + "T00:00:00").toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+      }
+
+      // ── PREVIEW ──
+      function updatePreview() {
+        // Business
+        document.getElementById("p-bizName").textContent = v("bizName");
+        document.getElementById("p-bizTagline").textContent = v("bizTagline");
+        document.getElementById("badge-biz-name").textContent =
+          v("bizName") || "—";
+        document.getElementById("p-bizDetails").innerHTML =
+          v("bizAddress").replace(/\n/g, "<br>") +
+          (v("bizContact") ? "<br>" + v("bizContact") : "");
+        document.getElementById("p-footerContact").textContent =
+          v("bizContact");
+
+        // Invoice
+        document.getElementById("p-invoiceNum").textContent = v("invoiceNum");
+        document.getElementById("p-issueDate").textContent = fmtDate(
+          v("issueDate"),
+        );
+        document.getElementById("p-dueDate").textContent = fmtDate(
+          v("dueDate"),
+        );
+
+        // Client
+        document.getElementById("p-clientName").textContent =
+          v("clientName") || "—";
+        document.getElementById("p-clientDetails").innerHTML = [
+          v("clientAddress").replace(/\n/g, "<br>"),
+          v("clientEmail"),
+        ]
+          .filter(Boolean)
+          .join("<br>");
+
+        // Event
+        document.getElementById("p-eventType").textContent =
+          v("eventType") || "—";
+        document.getElementById("p-eventBasic").textContent = v("eventVenue");
+        document.getElementById("p-eventDate").textContent = fmtDate(
+          v("eventDate"),
+        );
+        document.getElementById("p-venue").textContent = v("eventVenue") || "—";
+        document.getElementById("p-guests").textContent = v("guestCount")
+          ? v("guestCount") + " guests"
+          : "—";
+
+        // Items
+        const tbody = document.getElementById("p-itemsBody");
+        tbody.innerHTML =
+          items.length === 0
+            ? '<tr><td colspan="4" class="empty-items">Add items in the panel ←</td></tr>'
+            : items
+                .map(
+                  (it) => `<tr>
+          <td><span class="item-name-cell">${it.name || "—"}</span></td>
+          <td style="text-align:center">${it.qty}</td>
+          <td style="text-align:right">${fmt(it.price)}</td>
+          <td style="text-align:right">${fmt(it.qty * it.price)}</td>
+        </tr>`,
+                )
+                .join("");
+
+        // Totals
+        const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
+        const showTax = document.getElementById("showTax").checked;
+        const taxRate = parseFloat(v("taxRate")) || 0;
+        const showDiscount = document.getElementById("showDiscount").checked;
+        const discount = parseFloat(v("discountAmt")) || 0;
+        const tax = showTax ? subtotal * (taxRate / 100) : 0;
+        const total = subtotal + tax - (showDiscount ? discount : 0);
+
+        let tHTML = `<div class="totals-row"><span>Subtotal</span><span>${fmt(subtotal)}</span></div>`;
+        if (showDiscount && discount > 0)
+          tHTML += `<div class="totals-row"><span>Discount</span><span>−${fmt(discount)}</span></div>`;
+        if (showTax)
+          tHTML += `<div class="totals-row"><span>Tax (${taxRate}%)</span><span>${fmt(tax)}</span></div>`;
+        tHTML += `<div class="totals-row grand-total"><span class="label">Total Due</span><span>${fmt(total)}</span></div>`;
+        document.getElementById("p-totalsBox").innerHTML = tHTML;
+
+        // Notes
+        // document.getElementById("p-notes").textContent = v("notes");
+        document.getElementById("p-notes").innerHTML = v("notes")
+          .replace(/\n/g, "<br>")
+          .replace("Bank Details", "<strong>Bank Details</strong>");
+
+        // Toggles
+        document.getElementById("taxRow").style.display = showTax
+          ? "flex"
+          : "none";
+        document.getElementById("discountRow").style.display = showDiscount
+          ? "flex"
+          : "none";
+      }
+
+      function update() {
+        updatePreview();
+      }
+    </script>
+  </body>
+</html>
